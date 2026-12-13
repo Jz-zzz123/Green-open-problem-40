@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you reference this manuscript, please cite it using the metadata below."
+title: "Asymptotically Optimal Binary Linear Coverings"
+authors:
+  - name: "Jz-zzz123"
+version: "1.0"
+date-released: 2026-12-13
+url: "https://github.com/Jz-zzz123/Green-open-problem-40"
+repository-code: "https://github.com/Jz-zzz123/Green-open-problem-40"
+license: CC-BY-4.0
+keywords:
+  - binary linear covering codes
+  - covering density
+  - covering radius
+  - Ben Green Problem 40
+  - exact seed
+  - hyperplane lift
+  - saturating sets
+  - pathwidth
+  - branchwidth
+abstract: "In Problem 40 of 100 Open Problems, Ben Green asked whether the least asymptotic covering density f(R) of binary linear codes at fixed covering radius R tends to infinity as R tends to infinity. We settle this problem in the negative by proving that f(R) = 1 for every positive integer R, and that the minimum length of a binary linear code of redundancy r and covering radius R is asymptotic to (R! 2^r)^(1/R) as r tends to infinity, with an explicit quantitative error bound for R >= 2. We also determine the exact optimal limiting densities under prescribed label and tag constraints and under pathwidth and branchwidth restrictions on the parity-check matrix."
