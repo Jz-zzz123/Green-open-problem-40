@@ -1,0 +1,662 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{question}{Question}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Dpath}{\mathcal{D}_{\mathrm{path}}}
+\newcommand{\Dtree}{\mathcal{D}_{\mathrm{tree}}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\bw}{\operatorname{bw}}
+\newcommand{\PG}{\operatorname{PG}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\1}{\mathbf{1}}
+
+\title{Asymptotically Optimal Binary Linear Coverings}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Problem~40 of \emph{100 Open Problems}, Green asked whether the least asymptotic covering density $f(R)$ of binary linear codes at fixed covering radius $R$ tends to infinity as $R \to \infty$. In this paper, we settle this problem in the negative by proving that $f(R) = 1$ for every positive integer $R$. More precisely, we show that the minimum length $\ell_2(r,R)$ of a binary linear code of redundancy $r$ and covering radius $R$ satisfies $\ell_2(r,R) \sim (R!\,2^r)^{1/R}$ as $r \to \infty$, with an explicit quantitative error bound for $R \ge 2$. As a consequence, for every fixed $R \ge 1$, the set of subsequential limits of the optimal linear covering density $d_R(n)$ as $n \to \infty$ is the interval $[1,2]$. Our construction first produces a random parity-check list in which every syndrome admits $Q+1$ pairwise disjoint representations of size $R$, and then lifts each column to a block of columns so that the $Q+1$ representations of each syndrome cover the $Q+1$ hyperplanes through a common codimension-two subspace over $\F_Q$. We further extend the construction to determine the exact optimal limiting densities under prescribed label and tag constraints, as well as under pathwidth and branchwidth restrictions on the parity-check matrix.
+\end{abstract}
+
+\noindent\textit{Keywords:} binary linear covering code, covering density, covering radius, exact seed, hyperplane lift, pathwidth, branchwidth.
+
+\section{Introduction}
+
+Covering codes are fundamental objects in coding theory and additive combinatorics, measuring how efficiently a Hamming space can be covered by Hamming balls of a prescribed radius. Let $\F_2 = \{0,1\}$ denote the binary field, and for $x, y \in \F_2^n$, let $d(x,y) = |\{i \in [n] : x_i \neq y_i\}|$ denote their Hamming distance, where $[n] = \{1,\dots,n\}$. The Hamming weight of $x \in \F_2^n$ is $d(x,0)$. For an integer $R \ge 1$, the Hamming ball of radius $R$ centered at $0$ is $\B_R(n) = \{x \in \F_2^n : d(x,0) \le R\}$, whose cardinality is
+\[
+B_R(n) = \sum_{i=0}^{R} \binom{n}{i},
+\]
+with the convention $\binom{n}{i} = 0$ for $i > n$.
+
+A subset $C \subseteq \F_2^n$ is called a \emph{covering} at radius $R$ if $C + \B_R(n) = \F_2^n$; its \emph{covering radius} is the least integer $R \ge 0$ with this property. The \emph{covering density} of $C$ at radius $R$ is the average number of covering balls containing a point of $\F_2^n$, namely
+\[
+D_R(C) = \frac{|C|\,B_R(n)}{2^n} \ge 1.
+\]
+When $C \le \F_2^n$ is a binary linear code of redundancy $r = n - \dim C$, its covering density is $D_R(C) = 2^{-r} B_R(n)$ \cite[Definitions~1.1 and~1.3]{DMPW26a}.
+
+In Problem~40 of \emph{100 Open Problems}, Green~\cite[pp.~20--21]{Gre} formulated the following question (see also Davydov, Marcugini, Pambianco, and Wu~\cite[\S1, p.~4]{DMPW26a}). For each fixed positive integer $R$, let $f(R)$ be the smallest constant for which there exist lengths $n_j \to \infty$ and linear subspaces $C_j \le \F_2^{n_j}$ satisfying
+\[
+C_j + \B_R(n_j) = \F_2^{n_j}, \qquad |C_j| = (f(R) + o(1)) \frac{2^{n_j}}{B_R(n_j)}.
+\]
+Equivalently, letting $d_R(n)$ denote the minimum density at radius $R$ over all binary linear codes of length $n$, we have $f(R) = \liminf_{n\to\infty} d_R(n)$; indeed, every sequence has limiting lower density at least $\liminf_{n\to\infty} d_R(n)$, and minimizers along a subsequence attain the limit inferior, which is finite by the product bound recalled below.
+
+\begin{question}[Green~\cite{Gre}]\label{q:green}
+Does $f(R) \to \infty$ as $R \to \infty$?
+\end{question}
+
+For $R = 1$, the binary Hamming code~\cite{Ham50} of redundancy $m$ has length $2^m - 1$ and covering density $1$, giving $f(1) = 1$. Taking $R$ independent copies of a Hamming code produces a linear covering of length $R(2^m - 1)$ and redundancy $Rm$; letting $m \to \infty$ yields the product bound $f(R) \le R^R / R!$ noted by Green~\cite{Gre}, which grows exponentially with $R$.
+
+Davydov's concatenation method~\cite{Dav90} constructs infinite families of longer linear coverings from a fixed starting code. In the binary construction of~\cite[\S3]{DMPW26a}, each column of a parity-check matrix is repeated with new coordinates indexed by a finite field so that suitable $R$-column representations supply every choice of the new coordinates, while shorter representations may necessitate extra columns. For instance, the radius-two family in~\cite[Theorems~5.2--5.8]{DMPW26a} starts from a $50$-column matrix and partitions its columns to control the extension; Table~\ref{tab:comparison} summarizes the resulting asymptotic densities for $R \in \{2,3,4\}$.
+
+For $R = 2$, Kohlmeyer and Kruer~\cite[Theorem~1.1]{KK26} reported $f(2) = 1$ using quadratic maps, and JenW1N~\cite{Jen26} gave a formalized proof by constructing a graph, adjoining two subspaces to supply missing sums, and taking the resulting sum basis as parity-check columns. Taking $k$-fold direct products of such radius-two codes yields $f(2k) \le 2^k k^{2k}/(2k)!$ via the limit of $B_{2k}(kn)/B_2(n)^k$, which again grows with $k$. Green~\cite{Gre} also raised the corresponding questions for arbitrary (not necessarily linear) sets of centers and for coverings at all lengths. For arbitrary centers over a fixed alphabet, Shapiro~\cite[Corollary~1.2]{Sha26} bounded the limit superior of the minimum densities by $O(R \log R)$ as $R \to \infty$, though upper bounds for general coverings do not imply bounds for linear codes.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{llll}
+\toprule
+Radius & Redundancies & Length & Limiting density \\
+\midrule
+$2$ \cite[Thm.~5.8]{DMPW26a} & even $r \ge 28$ & $51 \cdot 2^{r/2-5} - 1$ & $2601/2048$ \\
+$3$ \cite[Thm.~7.9]{DMPW26b} & $r \equiv 2 \pmod{3}$, $r \ge 41$ & $818 \cdot 2^{(r-26)/3} - 1$ & $818^3/(6 \cdot 2^{26})$ \\
+$4$ \cite[Thm.~9.3]{DMP25} & $4 \mid r$, $r \ge 68$ & $2943 \cdot 2^{r/4-10} - 1$ & $2943^4/(24 \cdot 2^{40})$ \\
+$R$ (Theorem~\ref{thm:main}) & all large $r$ & $(1+o(1))(R!\,2^r)^{1/R}$ & $1$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of infinite linear covering families. The limiting densities follow by substituting the stated lengths $n$ into $n^R/(R!\,2^r)$. The last row gives the asymptotic minimum length at each redundancy.}
+\label{tab:comparison}
+\end{table}
+
+Let $\ell_2(r,R)$ denote the minimum length of a binary linear code of redundancy $r$ and covering radius \emph{equal} to $R$ \cite[Definition~1.4]{DMPW26a}. Our main result resolves Question~\ref{q:green} in the negative by proving that the volume bound is asymptotically attainable by binary linear codes at every fixed positive radius $R$ and in every redundancy class.
+
+\begin{theorem}\label{thm:main}
+For every positive integer $R$, we have $f(R) = 1$. More precisely, as $r \to \infty$ through all integers with $R$ fixed,
+\[
+\ell_2(r,R) \sim (R!\,2^r)^{1/R}, \qquad 2^{-r} B_R(\ell_2(r,R)) \longrightarrow 1.
+\]
+For $R \ge 2$, both the relative error in the first asymptotic formula and the absolute error in the second are
+\[
+O_R\!\left((\ln r)^{1 + 1/(4R-3)}\, r^{-1/(4R-3)}\right).
+\]
+\end{theorem}
+
+Fixing the redundancy and minimizing the length yields a limit of $1$, whereas fixing the length forces the optimal linear covering density to oscillate because increasing the redundancy by $1$ doubles the syndrome space.
+
+\begin{corollary}\label{cor:subseq}
+For every fixed integer $R \ge 1$, the set of subsequential limits of $d_R(n)$ as $n \to \infty$ is the interval $[1,2]$. For arbitrary sets of centers, the minimum covering density at radius $R$ has limit inferior $1$ and limit superior at most $2$.
+\end{corollary}
+
+The proof of Theorem~\ref{thm:main} proceeds in two main stages. Working with parity-check matrices, a linear code of redundancy $r$ covers $\F_2^n$ at radius $R$ if and only if every syndrome in $\F_2^r$ is the sum of at most $R$ check columns. For a large power $Q = 2^a$, we first show via the method of bounded differences that a random list of check columns in $\F_2^d$ gives every syndrome $Q+1$ pairwise disjoint representations of size exactly $R$, at a density cost of roughly $Q$ times the volume bound. Next, we lift each column to a block of columns over an extension field so that the $Q+1$ disjoint representations of each syndrome map onto the inverse images of the $Q+1$ lines through the origin in $\F_Q^2$ under a projection of the new coordinates. Because these $Q+1$ lines cover $\F_Q^2$, the lift gains a factor of $Q$ in the size of the syndrome space and drives the density arbitrarily close to $1$. The chief difficulty is that a single old column position may appear in chosen representations of many different syndromes; we resolve this by constructing, at each position, a single linear block simultaneously compatible with all representations containing it.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:prelim} establishes the parity-check formulation, exact seeds, field-extension lifting, and the bounded differences inequality. Section~\ref{sec:disjoint} constructs random prefix lists with $Q+1$ disjoint representations per syndrome and explains why a structured lift is needed. Section~\ref{sec:lift} proves the simultaneous hyperplane-lift lemma. Section~\ref{sec:mainproof} combines these ingredients to prove Theorem~\ref{thm:main} and Corollary~\ref{cor:subseq}, and notes the equivalent interpretation for saturating sets in $\PG(r-1,2)$. Section~\ref{sec:labels} generalizes the construction to representations subject to finite label and tag constraints (Theorem~\ref{thm:labels} and Corollary~\ref{cor:classes}). Section~\ref{sec:width} applies this framework to determine sharp limiting densities under pathwidth and branchwidth restrictions on the parity-check matrix (Theorems~\ref{thm:pw-deficit} and~\ref{thm:width-log} and Corollary~\ref{cor:width-special}). Section~\ref{sec:conclusion} concludes with open quantitative questions.
+
+\medskip
+\noindent\textbf{Notation.}
+Throughout the paper, all asymptotics ($O_R$, $\Theta_R$, $\asymp_R$, $o(1)$) hold for fixed $R \ge 1$, with implicit constants and threshold redundancies allowed to depend on $R$. For a finite set $S$ and an integer $k \ge 0$, $\binom{S}{k}$ denotes the family of $k$-element subsets of $S$. For an event or condition $E$, $\1_E$ denotes its indicator random variable. All logarithms are natural ($\ln$) unless base $2$ ($\log_2$) is specified.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Check columns, exact seeds, and field extension}
+
+A list $g_1, \dots, g_L \in \F_2^d$ defines a linear map $H : \F_2^L \to \F_2^d$ by $H e_i = g_i$ on the standard basis vectors $e_1, \dots, e_L$. For a word $x \in \F_2^L$, its \emph{syndrome} $Hx$ is the sum of the columns indexed by its support $\{i \in [L] : x_i = 1\}$. A subset $I \subseteq [L]$ with $\sum_{i \in I} g_i = y$ is called a \emph{representation} of $y$. If every $y \in \F_2^d$ admits a representation of size at most $R$, then $H$ is surjective and $C = \ker H$ is a binary linear code of redundancy $d$ covering $\F_2^L$ at radius $R$: subtracting from any $x \in \F_2^L$ the indicator vector of a representation of $Hx$ leaves a codeword in $C$. Conversely, any binary linear code $C \le \F_2^L$ of redundancy $d$ admits a surjective parity-check map $H : \F_2^L \to \F_2^d$ (by choosing a basis of $\F_2^L / C$), and covering at radius $R$ supplies a representation of size at most $R$ for every syndrome~\cite[Definition~1.1]{DMPW26a}.
+
+Throughout, representations consist of distinct \emph{positions} in $[L]$, while column values $g_i$ may repeat or be zero. We call a list $g_1, \dots, g_L \in \F_2^d$ an \emph{exact seed} (for radius $R$) if every $y \in \F_2^d$, including $y = 0$, has a representation of size \emph{exactly} $R$. This requirement neither asks for uniqueness nor prescribes the minimum representation size; when the covering radius is $R$, an exact seed corresponds to an $(R,R)$-partition into singleton classes in the terminology of~\cite[Definition~3.1]{DMPW26a}.
+
+For fixed $R \ge 1$, define
+\[
+A_R(L,d) := \frac{L^R}{R!\,2^d}.
+\]
+Expanding the binomial coefficients gives
+\begin{equation}\label{eq:AR-BR}
+\frac{B_R(L)}{2^d} = A_R(L,d)\bigl(1 + O_R(L^{-1})\bigr).
+\end{equation}
+On any exact seed of length $L$ in $\F_2^d$, counting $R$-subsets gives $2^d \le \binom{L}{R} \le L^R/R!$, so $A_R(L,d) \ge 1$.
+
+\begin{lemma}[Field extension of a seed]\label{lem:extension}
+An exact seed of length $L$ in $\F_2^d$ yields an exact seed of length $L 2^e$ in $\F_2^{d+Re}$ for every integer $e \ge 1$ with $2^e \ge L$. Moreover, $A_R(L 2^e, d+Re) = A_R(L,d)$.
+\end{lemma}
+
+\begin{proof}
+We use the finite indicators of Basic Construction~QM~\cite[\S3]{DMPW26a} with no additional columns. Let $F = \F_{2^e}$, and identify $F^R$ with $\F_2^{Re}$ via a fixed $\F_2$-basis. Choose $L$ distinct elements $\beta_1, \dots, \beta_L \in F$, and replace each column $g_i$ by the block of $2^e$ columns
+\[
+\bigl(g_i,\, x(1, \beta_i, \dots, \beta_i^{R-1})\bigr) \in \F_2^d \oplus F^R, \qquad x \in F.
+\]
+For any target $(y,z) \in \F_2^d \oplus F^R$, pick a representation $I = \{i_1, \dots, i_R\} \subseteq [L]$ of $y$ of size $R$. The direction vectors $(1, \beta_{i_t}, \dots, \beta_{i_t}^{R-1})$ ($1 \le t \le R$) form an $R \times R$ Vandermonde matrix over $F$, which is nonsingular because $\beta_{i_1}, \dots, \beta_{i_R}$ are distinct (any linear dependence among its rows would produce a nonzero polynomial of degree less than $R$ with $R$ distinct roots). Hence there exist $x_1, \dots, x_R \in F$ such that $\sum_{t=1}^R x_t (1, \beta_{i_t}, \dots, \beta_{i_t}^{R-1}) = z$. Selecting the column indexed by $x_t$ in block $i_t$ (including when $x_t = 0$) gives a representation of $(y,z)$ on $R$ distinct positions. Thus the lifted list is an exact seed of length $L 2^e$ in $\F_2^{d+Re}$, and $A_R(L 2^e, d+Re) = (L 2^e)^R / (R!\,2^{d+Re}) = A_R(L,d)$.
+\end{proof}
+
+\begin{remark}
+The exactness assumption in Lemma~\ref{lem:extension} is essential. For a fixed starting list $g_1, \dots, g_L \in \F_2^d$, if some target $y \in \F_2^d$ has no representation of size $R$, then every sum of at most $R$ lifted columns with first component $y$ uses at most $R-1$ distinct blocks, so its second component lies in a subspace of $F^R$ spanned by at most $R-1$ direction vectors. Since there are only finitely many patterns of blocks independently of $e$, such sums cover at most $O_{L,R}(2^{e(R-1)})$ of the $2^{eR}$ possible second components; even appending $b = o(2^e)$ arbitrary columns adds at most $b B_{R-1}(L 2^e + b) = o(2^{eR})$ sums.
+\end{remark}
+
+\begin{proposition}\label{prop:residues}
+Let $L_R(r)$ denote the minimum length of a binary linear code of redundancy $r$ and covering radius at most $R$. For each $0 \le j < R$, let $F_j(R)$ be the infimum of $A_R(L,d)$ over all exact seeds of length $L$ in $\F_2^d$ with $d \equiv j \pmod{R}$. Then
+\[
+\lim_{\substack{r \to \infty \\ r \equiv j \pmod{R}}} 2^{-r} B_R(L_R(r)) = F_j(R), \qquad f(R) = \min_{0 \le j < R} F_j(R).
+\]
+Moreover, $L_R(r) = \ell_2(r,R)$ for all sufficiently large $r$.
+\end{proposition}
+
+\begin{proof}
+Each residue class $j \in \{0, \dots, R-1\}$ admits an exact seed, for example all vectors of $\F_2^j$ together with $R$ additional zero columns. By Lemma~\ref{lem:extension}, any exact seed $(L,d)$ with $d \equiv j \pmod{R}$ produces exact seeds at every sufficiently large redundancy $r \equiv j \pmod{R}$ with the same value of $A_R$. Combining this with~\eqref{eq:AR-BR} shows that $\limsup_{r \to \infty,\, r \equiv j \pmod{R}} 2^{-r} B_R(L_R(r)) \le F_j(R)$.
+
+In the reverse direction, appending $R$ zero columns to a shortest parity-check list of length $L = L_R(r)$ and rank $r$ pads every representation of size at most $R$ to size exactly $R$, yielding an exact seed of length $L+R$ in $\F_2^r$. Since $L \ge r \to \infty$, we have
+\[
+\frac{A_R(L+R, r)}{2^{-r} B_R(L)} = \frac{(L+R)^R}{R!\,B_R(L)} \longrightarrow 1,
+\]
+which implies $\liminf_{r \to \infty,\, r \equiv j \pmod{R}} 2^{-r} B_R(L_R(r)) \ge F_j(R)$. This establishes the stated limit along each residue class.
+
+In particular, $2^{-r} B_R(L_R(r))$ stays bounded as $r \to \infty$. On the other hand, any code of length $n$ and covering radius at most $R-1$ has radius-$R$ density at least $B_R(n)/B_{R-1}(n) \to \infty$ as $n \to \infty$. Hence no shortest code at large redundancy $r$ can have covering radius strictly smaller than $R$, so $L_R(r) = \ell_2(r,R)$ for all sufficiently large $r$.
+
+Finally, any sequence of binary linear coverings of bounded density with lengths $n_m \to \infty$ must have redundancies $r_m \to \infty$ (since $2^{r_m} \asymp_R n_m^R$). Shortening each code to length $L_R(r_m)$ at the same redundancy $r_m$ can only decrease its density, giving $f(R) \ge \min_{0 \le j < R} F_j(R)$. Conversely, taking shortest lists in a minimizing residue class attains $\min_{0 \le j < R} F_j(R)$.
+\end{proof}
+
+Note that when $R \ge 2$, a fixed exact seed cannot yield limiting density $1$ by repeated application of Lemma~\ref{lem:extension} alone: since $2^d \le \binom{L}{R}$, we have
+\[
+\ln A_R(L,d) \ge \sum_{i=0}^{R-1} -\ln\!\left(1 - \frac{i}{L}\right) \ge \frac{R(R-1)}{2L} > 0.
+\]
+Hence we must construct exact seeds of growing length whose $A_R$-values tend to $1$.
+
+\subsection{The method of bounded differences}
+
+We will use McDiarmid's bounded differences inequality~\cite{McD89}. For completeness, we include its short proof.
+
+\begin{lemma}[McDiarmid~\cite{McD89}]\label{lem:mcdiarmid}
+Let $Z = \Phi(X_1, \dots, X_L)$ be a real-valued function of $L$ independent finite random variables such that changing the value of any single coordinate $X_i$ changes $Z$ by at most $b > 0$. Then for every $s > 0$,
+\begin{equation}\label{eq:mcdiarmid}
+\Prob(Z \le \E Z - s) \le \exp\!\left(-\frac{2s^2}{Lb^2}\right)
+\quad\text{and}\quad
+\Prob(Z \ge \E Z + s) \le \exp\!\left(-\frac{2s^2}{Lb^2}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expose $X_1, \dots, X_L$ one by one and let $U_i = \E[Z \mid X_1, \dots, X_i] - \E[Z \mid X_1, \dots, X_{i-1}]$. Conditional on $X_1, \dots, X_{i-1}$, the difference $U_i$ has mean $0$ and takes values in an interval of length at most $b$ (coupling the future variables $X_{i+1}, \dots, X_L$ identically for any two realizations of $X_i$). Let $\psi_i(t) = \ln \E[e^{t U_i} \mid X_1, \dots, X_{i-1}]$. Then $\psi_i(0) = \psi_i'(0) = 0$, and $\psi_i''(t)$ is the variance of $U_i$ under the tilted probability measure proportional to $e^{t U_i}$ times the conditional distribution of $U_i$. Since a random variable supported on an interval of length at most $b$ has variance at most $b^2/4$ (comparing with the midpoint of the interval), we have $\psi_i''(t) \le b^2/4$ for all $t \in \mathbb{R}$, whence $\psi_i(t) \le t^2 b^2 / 8$. Iterating conditional expectations yields $\E[e^{-t(Z - \E Z)}] \le e^{L t^2 b^2 / 8}$ for all $t > 0$. Applying Markov's inequality with $t = 4s/(Lb^2)$ gives the lower tail in~\eqref{eq:mcdiarmid}; applying the same argument to $-Z$ gives the upper tail.
+\end{proof}
+
+\section{Disjoint representations of each syndrome}\label{sec:disjoint}
+
+We construct our starting columns in two parts: initial coordinates chosen at random, whose sums we call \emph{prefixes}, and coordinates appended later, which we call \emph{suffixes}. What we need from the random prefix list is that every prefix admits many pairwise disjoint representations of size $R$.
+
+\begin{lemma}\label{lem:disjoint}
+Fix an integer $R \ge 2$. For integers $a \ge 1$ and $0 \le v < R$, set
+\begin{equation}\label{eq:params}
+Q = 2^a, \qquad \varepsilon = a Q^{-1/3}, \qquad c = \frac{4R-3}{3}, \qquad d = \lfloor ca \rfloor + v, \qquad M = 2^d,
+\end{equation}
+and
+\begin{equation}\label{eq:L-def}
+L = \left\lceil \bigl(R!\,MQ(1+\varepsilon)\bigr)^{1/R} \right\rceil.
+\end{equation}
+Then for all sufficiently large $a$ (depending on $R$), there exists a list of $L$ columns in $\F_2^d$ such that every $y \in \F_2^d$ has $Q+1$ pairwise disjoint representations of size $R$. (Disjointness is required separately for each $y$.)
+\end{lemma}
+
+\begin{proof}
+Choose $g_1, \dots, g_L \in \F_2^d$ independently and uniformly at random. Fix $y \in \F_2^d$, and call an $R$-subset $I \in \binom{[L]}{R}$ \emph{successful} if $\sum_{i \in I} g_i = y$. Let $X_y$ be the number of successful $R$-subsets, let $Y_y$ be the number of unordered pairs of distinct intersecting successful $R$-subsets, and let $\nu_y$ be the maximum cardinality of a pairwise disjoint family of successful $R$-subsets. Deleting one member from each intersecting pair of successes that remains yields $\nu_y \ge X_y - Y_y$.
+
+Any two distinct $R$-subsets $I, J \in \binom{[L]}{R}$ have distinct nonzero incidence vectors in $\F_2^L$, which are linearly independent over $\F_2$ even when $I \cap J \neq \emptyset$. Consequently, the pair of sums $\bigl(\sum_{i \in I} g_i,\, \sum_{j \in J} g_j\bigr)$ is uniformly distributed on $\F_2^d \times \F_2^d$, so the joint probability that both $I$ and $J$ are successful is $M^{-2}$ (including when $y = 0$). For two independent uniform $R$-subsets $I, J \in \binom{[L]}{R}$, we have $\Prob(I \cap J \neq \emptyset) \le \E[|I \cap J|] = R^2/L$. Hence the number of unordered pairs of distinct intersecting $R$-subsets is at most $\frac{1}{2} \binom{L}{R}^2 \frac{R^2}{L}$. Setting $\mu = \binom{L}{R}/M$, it follows that
+\begin{equation}\label{eq:nu-expectation}
+\E X_y = \mu, \qquad \E Y_y \le \frac{R^2 \mu^2}{2L}, \qquad \E \nu_y \ge \mu - \frac{R^2 \mu^2}{2L}.
+\end{equation}
+
+By~\eqref{eq:params} and~\eqref{eq:L-def}, we have $M = \Theta_R(Q^{(4R-3)/3})$ and thus $L = \Theta_R(Q^{4/3})$, uniformly over $0 \le v < R$. This scaling balances the conflict term $O_R(Q^2/L) = O_R(Q^{2/3})$ in~\eqref{eq:nu-expectation} with the concentration scale $\sqrt{L} = \Theta_R(Q^{2/3})$ in~\eqref{eq:mcdiarmid}. Accounting for the ceiling in~\eqref{eq:L-def} and expanding the falling factorial in $\binom{L}{R}$ give
+\[
+\mu = Q(1+\varepsilon)\bigl(1 + O_R(L^{-1})\bigr) = Q + a Q^{2/3} + O_R(Q/L).
+\]
+Since $R^2 \mu^2 / (2L) = O_R(Q^{2/3})$, we obtain $\E \nu_y - (Q+1) \ge \frac{1}{2} a Q^{2/3}$ for all sufficiently large $a$.
+
+Modifying a single column $g_i$ destroys at most one member of any pairwise disjoint family of successful $R$-subsets. Applying this observation symmetrically shows that changing one column changes $\nu_y$ by at most $1$ (even though $X_y$ may change by much more). By Lemma~\ref{lem:mcdiarmid} with $b = 1$ and $s = \frac{1}{2} a Q^{2/3}$, there is a constant $c_R > 0$ such that
+\[
+\Prob(\nu_y < Q+1) \le \exp\!\left(-\frac{a^2 Q^{4/3}}{2L}\right) \le \exp(-c_R a^2).
+\]
+Since $M = 2^d$ satisfies $\ln M = O_R(a)$, a union bound over all $y \in \F_2^d$ gives $\Prob(\exists\, y \in \F_2^d : \nu_y < Q+1) \le M \exp(-c_R a^2) \to 0$ as $a \to \infty$. Thus the desired list exists for all sufficiently large $a$.
+\end{proof}
+
+The growing mean $\mu \asymp Q$ in Lemma~\ref{lem:disjoint} is crucial: a purely random list at constant density misses a constant fraction of syndromes even after taking bounded-codimension quotients and modifying $o(n)$ columns, which motivates the structured lift in Section~\ref{sec:lift}.
+
+\begin{proposition}\label{prop:random-fails}
+Fix an integer $R \ge 1$ and let $n \to \infty$ with $\binom{n}{R}/2^r \to \lambda \in (0,\infty)$. Choose $n$ columns independently and uniformly from $\F_2^r$. Then for every fixed integer $b \ge 0$, simultaneously over all subspaces $U \le \F_2^r$ of dimension at most $b$, the fraction of $\F_2^r / U$ not represented as a sum of at most $R$ projected columns is
+\[
+\exp\!\left(-2^{\dim U} \lambda\right) + o(1) \qquad \text{in probability.}
+\]
+In particular, even choosing such a quotient after observing the columns and adding or replacing $o(n)$ columns fails to cover $\F_2^r/U$ with probability tending to $1$.
+\end{proposition}
+
+\begin{proof}
+Fix a subspace $U \le \F_2^r$ of dimension $j \le b$ and put $M = 2^{r-j}$. For a fixed target in $\F_2^r/U$, let $X$ denote the number of its size-$R$ representations. In the factorial moment $\E\binom{X}{k}$, each collection of $k$ $R$-subsets whose incidence vectors are linearly independent over $\F_2$ contributes $M^{-k}$. If a collection has $\F_2$-rank $s < k$, its joint success probability is at most $M^{-s}$. Any basis of $s$ $R$-subsets in such a dependent collection must cover at most $Rs - 1$ positions: if their supports were pairwise disjoint, their $\F_2$-span would contain no further vector of Hamming weight $R$. Since every member of the collection is supported on the union of those at most $Rs - 1$ positions, there are at most $O_{R,k}(n^{Rs-1})$ such collections, contributing $O_{R,k}(n^{Rs-1} M^{-s}) = O_{R,k}(n^{-1})$ because $M = \Theta_R(n^R)$. Hence, uniformly over all targets in $\F_2^r/U$,
+\[
+\E\binom{X}{k} \longrightarrow \frac{(2^j \lambda)^k}{k!} \qquad \text{for every fixed } k \ge 0.
+\]
+By Pascal's identity (Bonferroni inequalities), the odd and even partial sums of $\sum_{k \ge 0} (-1)^k \binom{X}{k}$ bound $\1_{\{X=0\}}$ from below and above, respectively. Taking expectations and then letting the truncation order tend to infinity yields $\Prob(X = 0) \to \exp(-2^j \lambda)$ uniformly over targets. Representations of size strictly smaller than $R$ cover at most $B_{R-1}(n)/M = o(1)$ of the quotient, so the expected missed fraction is $\exp(-2^j \lambda) + o(1)$.
+
+Changing a single column alters the missed fraction in $\F_2^r/U$ by at most $2 B_{R-1}(n-1)/M = O_R(n^{-1})$. By Lemma~\ref{lem:mcdiarmid}, for any fixed $\eta > 0$, the probability that the missed fraction deviates from its mean by more than $\eta$ is $\exp(-\Omega_{R,\eta}(n))$. On the other hand, the number of subspaces $U \le \F_2^r$ of dimension at most $b$ is at most $\sum_{j=0}^b 2^{rj} = n^{O_{R,b}(1)}$, which is polynomial in $n$. A union bound establishes simultaneous concentration over all such $U$. Finally, adding $t = o(n)$ columns creates at most $t B_{R-1}(n+t) = o(M)$ new sums of weight at most $R$; since keeping the old columns alongside the new ones dominates any replacement of $t$ columns, neither additions nor replacements of $o(n)$ columns can cover $\F_2^r/U$.
+\end{proof}
+
+\section{A simultaneous lift by hyperplanes}\label{sec:lift}
+
+Suppose each column of a prefix list $g_1, \dots, g_L \in G$ is replaced by a block of $S$ columns in $G \oplus V$. A single representation on $R$ prefix positions can produce at most $S^R$ suffixes, so with $Q+1$ disjoint representations per prefix we aim to cover a suffix space $V$ of size $Q S^R$. The next lemma achieves this by arranging that the $Q+1$ images for each prefix $y$ are hyperplanes over $\F_Q$ passing through a common subspace of codimension $2$.
+
+\begin{lemma}\label{lem:lift}
+Let $G$ be a binary vector space of cardinality $M$, and let $R \ge 2$ and $Q = 2^a$ with $a \ge 1$. Suppose $g_1, \dots, g_L \in G$ is a list in which we have selected, for each $y \in G$, a family of $Q+1$ pairwise disjoint $R$-subsets of $[L]$ each summing to $y$. Let $m, u \ge 1$ be integers, set
+\[
+D = Rm + 1, \qquad h = Ru + 1, \qquad S = Q^{mh+u},
+\]
+and assume that
+\begin{equation}\label{eq:lift-cond}
+D \ge 2M, \qquad m + 1 \ge M, \qquad Q^h - 1 > M(Q+1)(2^R - 1).
+\end{equation}
+Then there exist a binary vector space $V$ of size $Q S^R$ and a list of $LS$ columns in $G \oplus V$, obtained by assigning to each $g_i$ a block of $S$ suffixes, such that every $(y,z) \in G \oplus V$ is the sum of one column from each of the $R$ blocks indexed by some selected representation of $y$.
+\end{lemma}
+
+\begin{proof}
+Let $K = \F_Q$ and $E = \F_{Q^h}$, so that $K \subset E$ with $\dim_K E = h$. (In an algebraic closure of $\F_2$, the roots of $X^{2^b} - X$ are distinct by differentiation and form a field of size $2^b$; iterating the $Q$-th power map gives the inclusion $K \subset E$.) Put $V = E^D$, viewed as a binary vector space of size $Q^{hD}$. We use $E$-linearity to choose simultaneous maps across all selected supports, and $K$-linearity to specify the $Q+1$ hyperplane directions.
+
+\medskip
+\noindent\emph{Step 1: Prescribing one $E$-linear equation per representation.}
+For each $y \in G$, index its $Q+1$ selected representations by $\lambda \in K \cup \{\infty\}$, denoting the corresponding $R$-subset by $I_{y,\lambda} \subseteq [L]$. Since $D \ge 2M$, reserve two distinct $E$-coordinates $s_y, t_y : V \to E$ for each $y \in G$, so that all $2M$ coordinates are distinct. Define $E$-linear functionals $\ell_{y,\lambda} : V \to E$ and hyperplanes $H_{y,\lambda} \le V$ by
+\[
+\ell_{y,\lambda} = s_y + \lambda t_y \quad (\lambda \in K), \qquad \ell_{y,\infty} = t_y, \qquad H_{y,\lambda} = \ker \ell_{y,\lambda}.
+\]
+For each prefix position $i \in [L]$, restrict its available subspace to
+\[
+V_i := \bigcap_{\{(y,\lambda) : i \in I_{y,\lambda}\}} H_{y,\lambda},
+\]
+with the empty intersection equal to $V$. By disjointness at each $y$, position $i$ appears in at most one $I_{y,\lambda}$ for each $y \in G$, hence in at most $M$ pairs $(y,\lambda)$. Using $m + 1 \ge M$, we obtain
+\[
+\dim_E V_i \ge D - M = Rm + 1 - M \ge (R-1)m.
+\]
+We claim that for every selected support $I = I_{y,\lambda}$,
+\begin{equation}\label{eq:sum-Vi}
+\sum_{i \in I} V_i = H_{y,\lambda}.
+\end{equation}
+Clearly $V_i \subseteq H_{y,\lambda}$ for all $i \in I$, giving the inclusion $\subseteq$. Because each $V_i$ is a Cartesian product of subspaces over the $M$ reserved coordinate pairs $(s_{y'}, t_{y'})$ together with all remaining $D - 2M$ coordinates unrestricted, the sum $\sum_{i \in I} V_i$ may be computed coordinate-pair by coordinate-pair. On the $y$-pair, every $V_i$ ($i \in I$) imposes the same line $\ker \ell_{y,\lambda}$. On any other pair $y' \neq y$, the sum equals the full plane $E^2$ whenever either some $V_i$ ($i \in I$) imposes no constraint on the $y'$-pair or two indices $i, i' \in I$ impose distinct lines on it. The only remaining possibility would be that every $i \in I$ lies in the same support $I_{y',\lambda'}$ for some $\lambda' \in K \cup \{\infty\}$. Since $|I| = |I_{y',\lambda'}| = R$, this would force $I = I_{y',\lambda'}$, contradicting $y = \sum_{i \in I} g_i \neq y'$. This proves~\eqref{eq:sum-Vi}.
+
+\medskip
+\noindent\emph{Step 2: Choosing simultaneous $E$-linear maps.}
+For each $i \in [L]$, choose an $E$-linear map $A_i : E^m \to V_i$ by picking its $m$ columns independently and uniformly from $V_i$. For each selected support $I = I_{y,\lambda}$, consider the $E$-linear map
+\[
+A_I : (E^m)^I \longrightarrow H_{y,\lambda}, \qquad (x_i)_{i \in I} \longmapsto \sum_{i \in I} A_i x_i.
+\]
+Both domain and codomain have $E$-dimension $Rm = D - 1$. Fix a nonzero tuple $(x_i)_{i \in I} \in (E^m)^I$ and let $J = \{i \in I : x_i \neq 0\} \neq \emptyset$. For each $i \in J$, since $x_i$ has a nonzero coordinate and the columns of $A_i$ are independent and uniform in $V_i$, the vector $A_i x_i$ is uniform in $V_i$. By independence across $i \in J$, the sum $\sum_{i \in J} A_i x_i$ is uniform in $\sum_{i \in J} V_i$ (as the addition map $\bigoplus_{i \in J} V_i \to \sum_{i \in J} V_i$ has fibers of equal size). If $J = I$, then $\dim_E \sum_{i \in I} V_i = Rm = m|J|$ by~\eqref{eq:sum-Vi}; if $\emptyset \neq J \subsetneq I$, then even a single summand has $\dim_E V_i \ge (R-1)m \ge m|J|$. Hence $\dim_E \sum_{i \in J} V_i \ge m|J|$ in all cases.
+
+Put $q = |E| = Q^h$. Tuples differing by a nonzero scalar in $E^\times$ vanish simultaneously under $A_I$. For each nonempty $J \subseteq I$, there are $(q^m - 1)^{|J|} / (q-1)$ projective classes of tuples with support $J$, and each vanishes with probability at most $q^{-m|J|}$. Therefore,
+\[
+\Prob(\ker A_I \neq \{0\}) \le \sum_{\emptyset \neq J \subseteq I} \frac{(q^m - 1)^{|J|}}{q-1}\, q^{-m|J|} \le \frac{2^R - 1}{q - 1}.
+\]
+Summing over all $M(Q+1)$ selected supports $I_{y,\lambda}$ gives a total failure probability strictly less than $1$ by~\eqref{eq:lift-cond} (regardless of overlaps among supports). We may therefore fix a single family of maps $(A_i)_{i \in [L]}$ making every $A_I$ bijective.
+
+\medskip
+\noindent\emph{Step 3: Passing from an $E$-equation to a $K$-equation.}
+The $Q+1$ lines $\ker \ell_{y,\lambda}$ in an $E$-plane do not cover $E^2$ when $h > 1$; we enlarge each image to impose only a single $K$-linear equation. Fix a surjective $K$-linear functional $\tau : E \to K$ (for example, projection onto a $K$-basis coordinate). Since $\dim_K \ker \tau = h - 1 = Ru$, choose a direct-sum decomposition and $K$-linear isomorphisms
+\[
+\ker \tau = W_1 \oplus \cdots \oplus W_R, \qquad B_b : K^u \xrightarrow{\ \sim\ } W_b \quad (1 \le b \le R).
+\]
+Fix an ordering of the $R$ positions in each selected support $I_{y,\lambda}$ into slots $1, \dots, R$. For each $i \in [L]$, define a $K$-linear map $C_i : K^u \to V$ by specifying its reserved coordinate pairs as follows: if $i$ occupies slot $b$ of $I_{y,\lambda}$, set
+\[
+(s_y, t_y)(C_i w) =
+\begin{cases}
+(B_b w,\, 0), & \lambda \in K, \\
+(0,\, B_b w), & \lambda = \infty,
+\end{cases}
+\]
+and set all remaining coordinates of $C_i w$ (including those for any $y$ where $i$ does not appear in any $I_{y,\lambda}$) to $0$. Because the supports $I_{y,\lambda}$ at a given $y$ are pairwise disjoint, each coordinate pair $(s_y, t_y)$ receives at most one prescription at position $i$, so $C_i$ is well defined. Note that the same input $w \in K^u$ is used simultaneously across all coordinate pairs in $C_i w$, even though the slot of $i$ may vary with $y$.
+
+We claim that for every selected support $I = I_{y,\lambda}$,
+\begin{equation}\label{eq:K-hyperplane}
+\left\{ \sum_{i \in I} (A_i x_i + C_i w_i) : x_i \in E^m,\ w_i \in K^u \right\} = \ker(\tau \circ \ell_{y,\lambda}).
+\end{equation}
+Indeed, for $i$ in slot $b$ of $I_{y,\lambda}$, we have $\ell_{y,\lambda}(A_i x_i) = 0$ and $\ell_{y,\lambda}(C_i w_i) = B_b w_i \in \ker \tau$, which proves the inclusion $\subseteq$. Conversely, given $z \in \ker(\tau \circ \ell_{y,\lambda})$, decompose $\ell_{y,\lambda}(z) \in \ker \tau = W_1 \oplus \cdots \oplus W_R$ into its $R$ components and choose $w_i \in K^u$ ($i \in I$) so that $\sum_{i \in I} \ell_{y,\lambda}(C_i w_i) = \ell_{y,\lambda}(z)$. Then $z - \sum_{i \in I} C_i w_i \in \ker \ell_{y,\lambda} = H_{y,\lambda}$. By surjectivity of $A_I$, there exist $(x_i)_{i \in I} \in (E^m)^I$ such that $\sum_{i \in I} A_i x_i = z - \sum_{i \in I} C_i w_i$ (compensating simultaneously for all changes introduced by $\sum_{i \in I} C_i w_i$ in every other coordinate pair $y' \neq y$). This proves~\eqref{eq:K-hyperplane}.
+
+\medskip
+\noindent\emph{Step 4: Listing the binary columns and verifying the count.}
+Form the lifted list of columns in $G \oplus V$ given by
+\[
+\bigl(g_i,\, A_i x + C_i w\bigr), \qquad 1 \le i \le L,\quad (x,w) \in E^m \times K^u.
+\]
+Each block has $|E^m \times K^u| = Q^{mh+u} = S$ columns. Given any target $(y,z) \in G \oplus V$, set $(s,t) = \bigl(\tau(s_y(z)),\, \tau(t_y(z))\bigr) \in K^2$. Choose $\lambda = \infty$ if $t = 0$, and $\lambda = s/t \in K$ otherwise. Since $K$ has characteristic $2$, we have $\tau(\ell_{y,\lambda}(z)) = s + \lambda t = 0$ when $t \neq 0$, and $\tau(\ell_{y,\infty}(z)) = t = 0$ when $t = 0$. Hence $z \in \ker(\tau \circ \ell_{y,\lambda})$, so~\eqref{eq:K-hyperplane} supplies one column from each of the $R$ blocks indexed by $I_{y,\lambda}$ summing to $(y,z)$.
+
+Finally, the identity
+\begin{equation}\label{eq:hD-id}
+hD = h(Rm + 1) = Rmh + (Ru + 1) = R(mh + u) + 1
+\end{equation}
+yields $|V| = Q^{hD} = Q \cdot Q^{R(mh+u)} = Q S^R$, completing the proof.
+\end{proof}
+
+\begin{remark}
+For each selected support $I_{y,\lambda}$, the parameter space $(E^m \times K^u)^I$ in~\eqref{eq:K-hyperplane} has $K$-dimension $R(mh+u) = hD - 1$, equal to $\dim_K \ker(\tau \circ \ell_{y,\lambda})$, so the parameters are unique on that support. A fraction $Q^{-2}$ of suffixes project to $(0,0) \in K^2$ and are represented on all $Q+1$ selected supports of $y$, while the remaining suffixes lie in a unique direction. Thus the average number of representations on the selected supports is $1 + 1/Q$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:subseq}}\label{sec:mainproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $R = 1$, taking all $2^r - 1$ nonzero vectors in $\F_2^r$ as parity-check columns gives the binary Hamming code~\cite{Ham50,Gre}: every nonzero syndrome has a unique size-$1$ representation and $0$ is the empty sum, so $\ell_2(r,1) = 2^r - 1$ and $2^{-r} B_1(\ell_2(r,1)) = 1$ for all $r \ge 1$.
+
+Now fix $R \ge 2$ and a residue $j \in \{0, \dots, R-1\}$. In~\eqref{eq:params}, choose $v \in \{0, \dots, R-1\}$ so that $d + a \equiv j \pmod{R}$. Apply Lemma~\ref{lem:disjoint} for sufficiently large $a$, and then apply Lemma~\ref{lem:lift} with $m = M$ and $u = 2$. Since $R \ge 2$, the dimension inequalities $D = RM + 1 \ge 2M$ and $m + 1 = M + 1 \ge M$ in~\eqref{eq:lift-cond} hold automatically. Moreover, since $M = \Theta_R(Q^{(4R-3)/3})$ and $h = 2R + 1$, we have
+\[
+M(Q+1)(2^R - 1) = O_R(Q^{4R/3}), \qquad Q^h = Q^{2R+1},
+\]
+so the field-size condition $Q^h - 1 > M(Q+1)(2^R - 1)$ in~\eqref{eq:lift-cond} holds for all sufficiently large $a$.
+
+The lifted list produced by Lemma~\ref{lem:lift} is an exact seed of length $n_0$ and binary rank $r_0$ satisfying
+\begin{equation}\label{eq:seed-params}
+n_0 = LS, \qquad r_0 = d + ahD, \qquad 2^{r_0} = MQ S^R, \qquad A_R(n_0, r_0) = \frac{L^R}{R!\,MQ}.
+\end{equation}
+Full rank $r_0$ follows from exact coverage of $\F_2^d \oplus V$. Because $h \equiv D \equiv 1 \pmod{R}$, we have $r_0 \equiv d + a \equiv j \pmod{R}$. By~\eqref{eq:L-def} and $L = \Theta_R(Q^{4/3})$,
+\[
+A_R(n_0, r_0) = (1+\varepsilon)\bigl(1 + O_R(L^{-1})\bigr) = 1 + O_R(a 2^{-a/3}).
+\]
+Letting $a \to \infty$ gives $F_j(R) = 1$ for every $0 \le j < R$. Proposition~\ref{prop:residues} therefore yields $f(R) = 1$ and $2^{-r} B_R(\ell_2(r,R)) \to 1$, whence $\ell_2(r,R) \sim (R!\,2^r)^{1/R}$ as $r \to \infty$.
+
+To establish the quantitative error bound, fix a sufficiently large integer $r$ and let $j \in \{0, \dots, R-1\}$ be its residue modulo $R$. Recall $c = (4R-3)/3$. Uniformly over $0 \le j < R$, we have $M = \Theta_R(2^{ca})$, $D = RM + 1 = \Theta_R(2^{ca})$, and $\log_2 n_0 = \log_2 L + a(Mh + 2) = \Theta_R(a 2^{ca})$, as well as $r_0 = d + ahD = \Theta_R(a 2^{ca})$. Hence there exists a constant $C_R > 0$ such that
+\[
+r_0 + R \lceil \log_2 n_0 \rceil \le C_R a 2^{ca}
+\]
+for all sufficiently large $a$. Let $a$ be the largest integer satisfying $C_R a 2^{ca} \le r$. Then $e := (r - r_0)/R$ is an integer satisfying $e \ge \lceil \log_2 n_0 \rceil$, so $2^e \ge n_0$. Applying Lemma~\ref{lem:extension} to the exact seed $(n_0, r_0)$ gives an exact seed of rank $r$ and length $n = n_0 2^e$ with $A_R(n,r) = A_R(n_0, r_0) = 1 + O_R(a 2^{-a/3})$.
+
+Because consecutive values of $a 2^{ca}$ have bounded ratio, we have $r = \Theta_R(a 2^{ca})$, so $a = O_R(\ln r)$ and $2^{-a/3} = \Theta_R\bigl((a/r)^{1/(3c)}\bigr) = \Theta_R\bigl((a/r)^{1/(4R-3)}\bigr)$. Thus
+\[
+a 2^{-a/3} = O_R\!\left(a (a/r)^{1/(4R-3)}\right) = O_R\!\left((\ln r)^{1 + 1/(4R-3)}\, r^{-1/(4R-3)}\right).
+\]
+By~\eqref{eq:AR-BR}, passing from $A_R(n,r)$ to $2^{-r} B_R(n)$ introduces an error of $O_R(n^{-1}) = O_R(2^{-r/R})$, which is negligible compared to the bound above. Since $1 \le 2^{-r} B_R(\ell_2(r,R)) \le 2^{-r} B_R(n)$, this yields the claimed absolute error bound for $2^{-r} B_R(\ell_2(r,R))$. Finally, expanding $B_R(\ell_2(r,R)) = (\ell_2(r,R)^R / R!)(1 + O_R(2^{-r/R}))$ and taking $R$-th roots gives the same relative error bound for $\ell_2(r,R)$.
+\end{proof}
+
+\begin{remark}[Projective interpretation]
+As noted in~\cite[\S1, Eq.~(1.3)]{DMPW26a}, the points of $\PG(r-1,2)$ are the $1$-dimensional subspaces of $\F_2^r$, each having a unique nonzero representative. A subset of $\PG(r-1,2)$ is \emph{$(R-1)$-saturating} if $R$ is the smallest integer such that every point of $\PG(r-1,2)$ is a linear combination of at most $R$ points of the subset. Removing zero columns and cancelling pairs of identical columns from a parity-check list never increases any minimum representation size; conversely, an $(R-1)$-saturating set yields a full-rank parity-check list with the empty sum representing $0$. Thus the minimum size $s_2(r-1, R-1)$ of an $(R-1)$-saturating set in $\PG(r-1,2)$ equals $\ell_2(r,R)$ and satisfies the same asymptotic formula and error bound as in Theorem~\ref{thm:main}. (Note, however, that removing columns in this way need not preserve exact-weight representations.)
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:subseq}]
+Write $l_r = L_R(r)$ for each $r \ge 0$. Projecting a parity-check list onto fewer coordinates shows that $l_r$ is nondecreasing in $r$. By Theorem~\ref{thm:main} and Proposition~\ref{prop:residues}, $l_{r+1}/l_r \to 2^{1/R} > 1$, so $l_r$ is eventually strictly increasing. For every integer $n$ in the range $l_r \le n < l_{r+1}$, padding a shortest list of rank $r$ with $n - l_r$ zero columns gives a linear covering of length $n$ and redundancy $r$, while no code of redundancy $r+1$ can cover at length $n < l_{r+1}$. Therefore,
+\[
+d_R(n) = 2^{-r} B_R(n) \qquad (l_r \le n < l_{r+1}).
+\]
+As $r \to \infty$, we have $d_R(l_r) \to 1$, while
+\[
+d_R(l_{r+1} - 1) = 2 \cdot 2^{-(r+1)} B_R(l_{r+1} - 1) = 2 \cdot d_R(l_{r+1}) \cdot \frac{B_R(l_{r+1} - 1)}{B_R(l_{r+1})} \longrightarrow 2.
+\]
+Within each interval $[l_r, l_{r+1})$, Pascal's identity gives $d_R(n+1) - d_R(n) = 2^{-r} B_{R-1}(n) = O_R(l_r^{-1}) \to 0$. Since $d_R(n)$ increases monotonically across $[l_r, l_{r+1})$ with vanishing step size from $1 + o(1)$ to $2 + o(1)$, the set of subsequential limits of $d_R(n)$ is precisely $[1,2]$. Finally, the minimum covering density over arbitrary sets of centers at length $n$ lies between $1$ and $d_R(n)$, so its limit inferior is $1$ and its limit superior is at most $2$.
+\end{proof}
+
+\section{Prescribed labels and sums}\label{sec:labels}
+
+Because Lemma~\ref{lem:lift} uses only the selected supports, we can simultaneously impose two kinds of structural constraints on a parity-check list: restricting which $R$-subsets of positions may serve as representations, and fixing a subset of parity-check bits in advance.
+
+Fix a finite nonempty label alphabet $\mathcal{L}$, a probability distribution $\pi$ on $\mathcal{L}$, and a permutation-invariant subset $\mathcal{A} \subseteq \mathcal{L}^R$. Let $T = \F_2^t$ (allowing $t = 0$) and fix a map $\gamma : \mathcal{L} \to T$. Assign each column position a label $b \in \mathcal{L}$, and require that every column with label $b$ have its first $t$ bits—called its \emph{tag}—equal to $\gamma(b)$, while its remaining $r - t$ bits are free. We require every syndrome in $\F_2^r$ to admit a representation of size $R$ whose $R$ labels form a tuple in $\mathcal{A}$. For independent random variables $Z_1, \dots, Z_R$ with law $\pi$, define
+\begin{equation}\label{eq:Pz-def}
+P_z := \Prob\!\left((Z_1, \dots, Z_R) \in \mathcal{A},\ \sum_{i=1}^R \gamma(Z_i) = z\right) \quad (z \in T), \qquad P := \min_{z \in T} P_z.
+\end{equation}
+
+\begin{theorem}\label{thm:labels}
+Fix $R \ge 1$, the data $(\mathcal{L}, \pi, \mathcal{A}, T, \gamma)$ as above, and a residue class for $r$ modulo $R$. Among all sequences of such parity-check lists with length $n \to \infty$ and empirical label frequencies converging to $\pi$, the infimum of the limiting lower densities is $1/(|T| P)$ (with the convention $1/0 = \inf \emptyset = +\infty$). If $P > 0$, there exists such a sequence whose covering density converges to $1/(|T|P)$; if $P = 0$, no bounded-density sequence exists.
+\end{theorem}
+
+\begin{proof}
+To prove the lower bound, note that sampling $R$ positions independently with replacement from $[n]$ produces a repeated position with probability at most $\binom{R}{2}/n$. Conditional on no repetition, forgetting the order yields a uniformly random $R$-subset of $[n]$. By convergence of the empirical label frequencies to $\pi$ and permutation invariance of $\mathcal{A}$, the number of allowed $R$-subsets whose tags sum to $z \in T$ is $(P_z + o(1))\binom{n}{R}$. Since these subsets must cover all $2^r/|T|$ syndromes in $\F_2^r$ having tag $z$, we obtain $(P_z + o(1))\binom{n}{R} \ge 2^r/|T|$ for every $z \in T$, so
+\[
+\frac{B_R(n)}{2^r} \ge (1 + o(1))\,\frac{\binom{n}{R}}{2^r} \ge \frac{1 + o(1)}{|T| P_z}.
+\]
+Taking the maximum over $z \in T$ yields the lower bound $1/(|T|P)$, including the assertion when $P = 0$. The same lower bound holds even if arbitrary shorter representations are also permitted, as they contribute only $O_R(n^{R-1})$ sums.
+
+Now suppose $P > 0$ and $R \ge 2$. Retain $Q, \varepsilon, c, d$ from~\eqref{eq:params}, choosing $v \in \{0, \dots, R-1\}$ so that $t + d + a$ lies in the prescribed residue class modulo $R$. Set
+\[
+G = T \oplus \F_2^d, \qquad M = |T|\,2^d, \qquad L = \left\lceil \left(\frac{R!\,2^d Q(1+\varepsilon)}{P}\right)^{1/R} \right\rceil.
+\]
+At each position $i \in [L]$, independently draw a label $b_i \sim \pi$ and a uniform vector $u_i \in \F_2^d$ (independently of each other), and take $(\gamma(b_i), u_i) \in G$ as the prefix column $g_i$.
+
+Repeat the analysis of Lemma~\ref{lem:disjoint}, counting only \emph{allowed} successes (i.e., $R$-subsets whose label tuple belongs to $\mathcal{A}$). For any prefix $(z,y) \in T \oplus \F_2^d$, the expected number of allowed successes is $P_z \mu$, where $\mu = \binom{L}{R}/2^d$. Conditional on all labels, the free sums in $\F_2^d$ on any two distinct $R$-subsets are jointly uniform, so the expected number of intersecting pairs of allowed successes is at most $R^2 \mu^2 / (2L)$ (even though the two label events may be dependent). Here $L = \Theta(Q^{4/3})$, $\mu = \Theta(Q)$, and $P\mu = Q + a Q^{2/3} + O(Q/L)$ (with implicit constants depending on the fixed data). Consequently, for sufficiently large $a$, the expected maximum number of pairwise disjoint allowed successes for every prefix $(z,y)$ is at least $Q + 1 + \frac{1}{2} a Q^{2/3}$. Exposing $(b_i, u_i)$ as a single random variable preserves the bounded-differences constant $b = 1$, so Lemma~\ref{lem:mcdiarmid} and a union bound guarantee simultaneous existence of $Q+1$ pairwise disjoint allowed representations at every prefix with probability tending to $1$. By Lemma~\ref{lem:mcdiarmid} applied to each label count (since $\mathcal{L}$ is finite), we may simultaneously ensure that every label count differs from its expectation by at most $L^{3/4}$.
+
+Apply Lemma~\ref{lem:lift} with $m = M$ and $u = 2$, which again satisfies~\eqref{eq:lift-cond} for all sufficiently large $a$. Let every lifted column in block $i$ inherit the label $b_i$ and tag $\gamma(b_i)$ of position $i$. Because all blocks have equal size $S$, the empirical label frequencies are preserved and converge to $\pi$ as $a \to \infty$, and every representation guaranteed by Lemma~\ref{lem:lift} is allowed. The binary rank is $r = t + d + ahD \equiv t + d + a \pmod{R}$, which lies in the prescribed residue class, and by~\eqref{eq:hD-id} we have
+\[
+A_R(LS, r) = \frac{L^R}{R!\,MQ} = \frac{L^R}{R!\,|T|\,2^d Q} \longrightarrow \frac{1}{|T| P},
+\]
+so the covering density converges to $1/(|T|P)$.
+
+Finally, suppose $P > 0$ and $R = 1$. Let $b \ge 1$ be the number of free bits (so $r = t + b$, which trivially achieves the unique residue modulo $1$), and take $n = \lceil (1 + 2^{-b/2}) 2^b / P \rceil$ positions. Round the vector $n\pi$ to nonnegative integers summing to $n$ with error at most $1$ per label. For each tag $z \in T$, there are at least $n P_z - |\mathcal{L}| \ge nP - |\mathcal{L}| \ge 2^b$ allowed positions for sufficiently large $b$. Assign all $2^b$ distinct free vectors to $2^b$ of these positions, and fill any surplus positions arbitrarily with their required tags. The resulting list covers $\F_2^r$ with density $(n+1)/(|T|2^b) \to 1/(|T|P)$ as $b \to \infty$.
+\end{proof}
+
+\begin{corollary}\label{cor:classes}
+Let $R, c \ge 2$ be integers. Partition the columns of a parity-check list into at most $c$ classes and require every syndrome to have a size-$R$ representation meeting at least two classes. In every redundancy residue modulo $R$, both the infimum of $A_R$ over finite exact seeds with this property and the optimal limiting covering density under the same restriction equal $(1 - c^{1-R})^{-1}$.
+\end{corollary}
+
+\begin{proof}
+Let $p_1, \dots, p_c \ge 0$ (with $\sum_{i=1}^c p_i = 1$) be the class proportions. The fraction of ordered $R$-tuples drawn with replacement that meet at least two classes is $1 - \sum_{i=1}^c p_i^R \le 1 - c^{1-R}$ by convexity of $x \mapsto x^R$. For any exact seed of length $L$ and rank $d$, ordering one allowed representation per syndrome produces at least $R!\,2^d$ distinct mixed ordered $R$-tuples, so $(1 - c^{1-R}) L^R \ge R!\,2^d$, i.e., $A_R(L,d) \ge (1 - c^{1-R})^{-1}$. This yields both lower bounds. Applying Theorem~\ref{thm:labels} with uniform labels on $[c]$, trivial tags ($t=0$), and $\mathcal{A} = [c]^R \setminus \{(i,\dots,i) : i \in [c]\}$ attains $(1 - c^{1-R})^{-1}$ in the limit in every redundancy residue.
+\end{proof}
+
+\section{Restrictions on the check matrix}\label{sec:width}
+
+The two ingredients in Theorem~\ref{thm:labels} serve complementary roles when restricting the global structure of a parity-check matrix: restricting the span of a group of columns can forbid a tag, while restricting ranks across cuts can constrain how many columns of a representation lie on each side of a cut.
+
+\subsection{Width parameters and the loss of one rank}
+
+For a parity-check list $H$ of rank $r$ on a ground set of positions, let $r(J)$ denote the rank of the columns in a subset $J$, and let $\bar{J}$ denote its complement. Following Kashyap~\cite[\S2.2]{Kas08}, the \emph{connectivity} of a cut $(J, \bar{J})$ is
+\[
+\lambda(J) = r(J) + r(\bar{J}) - r,
+\]
+which equals the dimension of the intersection of the column spans of $J$ and $\bar{J}$. The \emph{pathwidth} $\pw(H)$ is the minimum, over all linear orderings of the columns of $H$, of $\max_J \lambda(J)$ over all prefixes $J$ of the ordering. The \emph{branchwidth} $\bw(H)$ is the minimum, over all trees whose leaves are the columns of $H$ and whose internal vertices have degree $3$, of $\max_e \lambda(J_e)$ over all edge cuts $(J_e, \bar{J}_e)$ obtained by deleting an edge $e$ of the tree (vertices of degree $2$ may be suppressed since the cuts on either side coincide, and the width of a single position is $0$).
+
+We consider sequences of parity-check matrices for coverings at radius $R$ with lengths $n \to \infty$. A width restriction may be imposed after deleting $o(n)$ positions; we call the remaining list a \emph{core}, while coverage and density always refer to the original list. Along any sequence with $D_R \to D_* < \infty$, we have
+\begin{equation}\label{eq:r-asymp}
+2^r = \Theta_R(n^R), \qquad r = R \log_2 n + O_R(1).
+\end{equation}
+Representations of size less than $R$ together with those meeting the $o(n)$ deleted positions cover at most $O_R(n^{R-1}) + o(n) B_{R-1}(n) = o(2^r)$ syndromes. Consequently, a core must eventually span $\F_2^r$, since any proper subspace misses at least half of all syndromes. Whenever a limit inferior is finite, we may pass to such a convergent subsequence.
+
+\begin{theorem}\label{thm:pw-deficit}
+At every fixed integer $R \ge 1$, the infimum of limiting lower covering densities subject to $\pw(H) < r$ is
+\[
+\begin{cases}
++\infty, & R = 1, \\
+(1 - 3^{-R})^{-1}, & R \text{ even}, \\
+(1 - 3^{1-R})^{-1}, & R \ge 3 \text{ odd}.
+\end{cases}
+\]
+These values hold in every prescribed redundancy residue modulo $R$, and remain unchanged if the condition $\pw(H) < r$ is imposed only on a core.
+\end{theorem}
+
+\begin{proof}
+In an ordering of $H$ witnessing $\pw(H) < r$, let $i^*$ be the first position at which the prefix spans $\F_2^r$. The prefix strictly before $i^*$ has rank less than $r$, and the suffix strictly after $i^*$ also has rank less than $r$ because the cut after $i^*$ has connectivity $\lambda(J) = r + r(\bar{J}) - r = r(\bar{J}) < r$. Hence, apart from at most one column, $H$ is contained in the union of two proper hyperplanes of $\F_2^r$. Conversely, if all columns except at most one lie in the union of two proper hyperplanes, ordering the two hyperplane groups on opposite sides of the exceptional column (placing columns in their intersection on either side) ensures that every cut has a side of rank less than $r$, so $\pw(H) < r$.
+
+Along a sequence with finite limiting density $D_*$, apply this characterization to $H$ or to a spanning core. The two hyperplanes must eventually be distinct, since a single proper hyperplane containing all but $o(n)$ columns would miss at least half of $\F_2^r$ by~\eqref{eq:r-asymp}. Their defining linear forms are therefore independent and furnish two tag bits ($T = \F_2^2$) in which all but $o(n)$ columns avoid $11$. Passing to a subsequence with limiting proportions $p_0, p_1, p_2$ at tags $00, 01, 10$, let $q_z$ denote the probability that $R$ independent draws from this three-point distribution sum to $z \in \F_2^2$. The counting argument of Theorem~\ref{thm:labels} gives $4 D_* q_z \ge 1$ for every $z \in \F_2^2$. For $R = 1$, $q_{11} = 0$, which is impossible and forces $D_* = +\infty$.
+
+Set $a_i = 1 - 2p_i$ for $i \in \{0,1,2\}$, so that $a_0 + a_1 + a_2 = 1$. For a single draw $x = (x_1, x_2)$ from the three-point law, the expectations of $(-1)^{x_1}$, $(-1)^{x_2}$, and $(-1)^{x_1+x_2}$ are $a_2$, $a_1$, and $-a_0$, respectively. For the sum of $R$ independent draws, these expectations are $a_2^R$, $a_1^R$, and $(-a_0)^R$. Expanding $\1_{\{x=z\}} = \frac{1}{4}\prod_{j=1}^2 (1 + (-1)^{x_j + z_j})$ yields
+\[
+4 q_{00} = 1 + \sum_{i=0}^2 a_i^R \quad (R \text{ even}), \qquad
+4 q_{11} = 1 - \sum_{i=0}^2 a_i^R \quad (R \text{ odd}).
+\]
+When $R$ is even, convexity gives $\sum_{i=0}^2 a_i^R \ge 3^{1-R}$, so $4 q_{00} \ge 1 + 3^{1-R}$; since $\sum_{z \in \F_2^2} 4 q_z = 4$, at least one nonzero $z$ satisfies $4 q_z \le 1 - 3^{-R}$, giving $D_* \ge (1 - 3^{-R})^{-1}$. When $R \ge 3$ is odd, we claim $\sum_{i=0}^2 a_i^R \ge 3^{1-R}$ as well. If all $a_i \ge 0$, this follows by convexity. Otherwise, since $a_i \le 1$ and $\sum a_i = 1$, at most one $a_i$ can be negative; writing it as $-x$ with $x \in [0,1]$, convexity on the other two terms gives
+\[
+\sum_{i=0}^2 a_i^R \ge 2\!\left(\frac{1+x}{2}\right)^R - x^R.
+\]
+The derivative of the right-hand side is $R\bigl(((1+x)/2)^{R-1} - x^{R-1}\bigr) \ge 0$ on $[0,1]$, so its minimum is $2^{1-R} \ge 3^{1-R}$. Hence $4 q_{11} \le 1 - 3^{1-R}$, giving $D_* \ge (1 - 3^{1-R})^{-1}$.
+
+For the matching upper bounds when $R \ge 2$, take the uniform distribution on $\{00, 01, 10\}$ (so $a_i = 1/3$). The same expansion yields $4 q_z = 1 - 3^{-R}$ for every $z \neq 00$ when $R$ is even, and $4 q_{11} = 1 - 3^{1-R}$ while $4 q_z = 1 + 3^{-R}$ for $z \neq 11$ when $R$ is odd. Applying Theorem~\ref{thm:labels} with all tuples allowed ($\mathcal{A} = \mathcal{L}^R$) attains the stated bounds in every redundancy residue, and every column lies in the union of the two coordinate hyperplanes, so the full list satisfies $\pw(H) < r$.
+\end{proof}
+
+\subsection{Width proportional to the logarithm of length}
+
+For $w \ge 0$, define $\Dpath(R,w)$ to be the infimum of $\liminf_{n\to\infty} D_R$ over all sequences of binary linear coverings of lengths $n \to \infty$ satisfying $\limsup_{n\to\infty} \pw(H)/\log_2 n \le w$, and define $\Dtree(R,w)$ analogously with $\bw(H)$ in place of $\pw(H)$. By~\eqref{eq:r-asymp}, imposing $w < R$ requires a rank deficit growing at least proportionally to $\log_2 n$.
+
+For integers $R, k \ge 1$, define two extremal probabilities:
+\begin{itemize}
+\item Let $p_{R,k}$ be the maximum, over all probability distributions on $\{1,\dots,R\}$, of the probability that $R$ independent draws, sorted as $b_1 \le \cdots \le b_R$, satisfy
+\begin{equation}\label{eq:path-cond}
+i \le b_i \le i + k - 1 \qquad (1 \le i \le R).
+\end{equation}
+The maximum is attained by continuity on the probability simplex.
+\item Given a finite rooted binary tree (every internal vertex has two children), a probability distribution on its leaves, and an assignment to each nonroot vertex of an integer interval $[l,u] \subseteq [0,R]$ with $u - l \le k$, draw $R$ leaves independently. Call the draw \emph{successful} if the $R$ leaves are distinct and the number of drawn leaves in the subtree of each nonroot vertex (including the vertex itself if it is a leaf) lies in its assigned interval. Let $\beta_{R,k}$ be the supremum of the success probability over all such trees, distributions, and intervals.
+\end{itemize}
+Both $p_{R,k}$ and $\beta_{R,k}$ are strictly positive (assign equal mass to $R$ choices and allow one draw per choice). For $k \ge R$, both equal $1$: for the path put all mass on bin $R$, and for the tree use unrestricted intervals $[0,R]$ and a uniform law on increasingly many leaves.
+
+\begin{theorem}\label{thm:width-log}
+For every integer $R \ge 1$ and real $w \ge 1$, setting $k = \lfloor w \rfloor$, we have
+\[
+\Dpath(R,w) = p_{R,k}^{-1}, \qquad \Dtree(R,w) = \beta_{R,k}^{-1}.
+\]
+For $0 \le w < 1$, both infima are $+\infty$. All statements hold in every prescribed redundancy residue modulo $R$, and remain valid if the width bound is imposed only on a core.
+\end{theorem}
+
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{thm:width-log}]
+Assume a sequence of linear coverings has finite limiting density $D_*$, work on a core of size $n' \sim n$ (possibly the entire list), and write $s = \log_2 n$. For any bounded collection of cuts $(J, \bar{J})$ (with complements taken in the core), pass to a subsequence along which the limits
+\begin{equation}\label{eq:cut-limits}
+\alpha_J = \lim \frac{r - r(\bar{J})}{s}, \qquad \omega_J = \lim \frac{r(J)}{s}
+\end{equation}
+exist for every cut in the collection. Note that $\omega_J - \alpha_J = \lim \lambda(J)/s \le w$. All size-$R$ representations using $i > \omega_J$ positions in $J$ together cover at most $2^{r(J)} O_R(n^{R-i}) = o(2^r)$ syndromes (using~\eqref{eq:r-asymp}), and similarly those with $i < \alpha_J$ cover at most $2^{r(\bar{J})} O_R(n^i) = o(2^r)$ syndromes. Hence, outside a negligible set of $o(2^r)$ syndromes, every covered syndrome requires a size-$R$ representation whose count in $J$ lies in $[\alpha_J, \omega_J]$ for every cut in the collection. Since each $R$-subset yields a single syndrome and $\binom{n'}{R}/2^r \to D_*$, the probability that a uniform $R$-subset of the core respects all intervals $[\alpha_J, \omega_J]$ is at least $1/D_* - o(1)$. Passing to $R$ independent uniform draws from the core changes this probability by $O_R(1/n')$.
+
+\medskip
+\noindent\emph{Paths.}
+If $0 \le w < 1$, choose $\theta \in (w,1)$ and cut a witnessing ordering at the first prefix of rank $\lceil \theta s \rceil$ (which exists by~\eqref{eq:r-asymp} since rank rises by at most $1$ per position). The limiting interval $[\alpha_J, \omega_J] \subseteq [\theta - w, \theta]$ contains no integer, a contradiction.
+
+Now suppose $1 \le k \le w < k+1$. If $k \ge R$, the trivial volume bound $D_* \ge 1 = p_{R,k}^{-1}$ suffices. Assume $k < R$ and choose $\theta \in (w - k, 1)$. For each $1 \le j < R$, cut the witnessing ordering at the first prefix of rank $\lceil (j + \theta) s \rceil$; this partitions the core into $R$ consecutive bins. At cut $j$, we have $\omega_J = j + \theta$ and $\alpha_J \ge j + \theta - w > j - k$, so any permissible count of drawn positions in the first $j$ bins lies in $\{j - k + 1, \dots, j\}$. For sorted bin indices $b_1 \le \cdots \le b_R$, if $b_i < i$ then the count in the first $i-1$ bins is at least $i$ (violating cut $i-1$, which exists since $b_i \ge 1 \implies i \ge 2$), while if $b_i > i + k - 1$ then the count in the first $i + k - 1$ bins is at most $i - 1$ (violating cut $i + k - 1$, which exists since $b_i \le R \implies i + k - 1 \le R - 1$). Thus~\eqref{eq:path-cond} is necessary outside the negligible image, yielding $1/D_* \le p_{R,k}$.
+
+\medskip
+\noindent\emph{Trees.}
+Since the number of edges in a witnessing tree grows with $n$, we first reduce to a tree of bounded size. Fix $0 < \delta < 1/4$. Root a witnessing tree at a newly subdivided edge and assign each leaf uniform mass $1/n'$. Mark every vertex whose subtree has total leaf mass at least $\delta$ (including the root). The marked vertices form a rooted tree with at most $1/\delta$ terminal marked vertices (since their subtrees are pairwise disjoint), and hence fewer than $1/\delta$ marked vertices with two marked children.
+
+Collapse each terminal marked subtree to a single leaf; for large $n$, both of its children are unmarked, so its mass is at most $2\delta$. Retain all marked bifurcations. Along each maximal chain of marked vertices having exactly one marked child, group the unmarked side subtrees consecutively until their total mass reaches at least $\delta$, then start a new group, keeping any final remainder group. Each group has mass at most $2\delta$. Replace the corresponding segment of the chain by a binary vertex whose two children are the collected group (as a leaf) and the marked continuation of the chain. There are at most $1/\delta$ threshold-reaching groups in total and at most one remainder per maximal chain, giving $O(1/\delta)$ leaves in total. Crucially, every edge leading to a nonleaf in this reduced binary tree corresponds to an edge of the original witnessing tree (lying either at a bifurcation or between whole segments), while we impose no original cut constraint on collected leaves.
+
+Pass to a subsequence with a fixed reduced tree shape, limiting leaf masses, and rank limits~\eqref{eq:cut-limits} on all nonleaf edges. Each limiting interval $[\alpha_J, \omega_J]$ has length at most $w$ and must contain an integer. If $w < 1$, every nonleaf interval contains a unique integer, so all internal subtree counts are fixed (with root count $R$). Pick a deepest internal vertex with positive prescribed count; any internal children it has have prescribed count $0$, so at least one of the $R$ draws must land in its leaf children, which have combined mass at most $4\delta$. By a union bound, $1/D_* \le 4 R \delta$, which is impossible as $\delta \downarrow 0$.
+
+If $w \ge 1$, retain the integers in each nonleaf interval (whose endpoints differ by at most $k = \lfloor w \rfloor$), and assign the interval $[0,1]$ to every collected leaf. Since each collected leaf has mass at most $2\delta$, two independent draws hit the same leaf with probability at most $2\delta$. Applying a union bound over all $\binom{R}{2}$ pairs and letting $n \to \infty$ at fixed $\delta$ yields
+\[
+\frac{1}{D_*} \le \beta_{R,k} + 2\delta \binom{R}{2}.
+\]
+Letting $\delta \downarrow 0$ completes the proof of the tree lower bound.
+\end{proof}
+
+\begin{proof}[Proof of the upper bounds in Theorem~\ref{thm:width-log}]
+Fix $w \ge 1$ and $k = \lfloor w \rfloor$. Take either a probability distribution in the path problem or a finite rooted binary tree, leaf distribution, and interval assignment in the tree problem, with success probability $p > 0$. The success event is a permutation-invariant subset of $\mathcal{L}^R$. By Theorem~\ref{thm:labels} with trivial tags ($t = 0$), in any prescribed residue class modulo $R$ there exist finite exact seeds of length $L$ and rank $d$ with $A_R(L,d)$ arbitrarily close to $1/p$ in which every syndrome admits a successful representation of size $R$. Fix one such seed.
+
+We extend this seed to length $L 2^e$ and rank $d + Re$ using columns $(g_i, x v_i)$ ($x \in F = \F_{2^e}$) with direction vectors $v_i \in F^R$. As in Lemma~\ref{lem:extension}, it suffices that the $R$ direction vectors on every chosen successful support be linearly independent over $F$. We specify the entries of $v_i$ as polynomials over $\F_2$ in independent indeterminates. If the determinant for each chosen support is a nonzero polynomial, then the product of all required determinants is a nonzero polynomial; for $2^e$ exceeding the degree of this product in each variable, there exists an evaluation in $F$ at which the product is nonzero (by inductively specializing all variables except the last so that some nonzero coefficient in the last variable remains nonzero, and then choosing the last variable to avoid its finitely many roots). This yields a single valid choice of directions $(v_i)_{i=1}^L$ for the entire seed.
+
+\medskip
+\noindent\emph{Paths.}
+For a column position with bin label $b \in \{1,\dots,R\}$, place independent indeterminates in rows $\max(1, b-k+1), \dots, b$ of $v_i$ and zeros elsewhere, using distinct indeterminates for distinct positions. On any successful support with sorted labels $b_1 \le \cdots \le b_R$, condition~\eqref{eq:path-cond} ensures that row $i$ lies in $[\max(1, b_i - k + 1), b_i]$ for every $1 \le i \le R$. Hence the product of the $(i,i)$ entries is a monomial appearing with coefficient $1$ in the determinant that cannot be produced by any other permutation, so each required determinant is a nonzero polynomial.
+
+Order the extended columns by bin label $b = 1, \dots, R$. At any cut falling inside bin $b$, the suffix coordinates on the left are supported on rows $\{1, \dots, b\}$, while those on the right are supported on rows $\{\max(1, b-k+1), \dots, R\}$ (even when the cut splits a block). Thus the two suffix spans intersect in at most $k$ coordinates over $F$, i.e., in $\F_2$-dimension at most $ke$. Including the $d$ prefix coordinates adds at most $d$ to the connectivity, giving $\pw \le d + ke$.
+
+\medskip
+\noindent\emph{Trees.}
+For each vertex $v$ of the finite tree, let $l_v$ and $u_v$ be the minimum and maximum number of drawn leaves in the subtree of $v$ over all successful $R$-sets of leaves (so $l_{\mathrm{root}} = u_{\mathrm{root}} = R$). Set
+\[
+d_v := l_v - \sum_{c \text{ child of } v} l_c, \qquad h_v := u_v - l_v.
+\]
+Clearly $d_v \ge 0$ (as every subtree count is at least the sum of the child minima), telescoping gives $\sum_v d_v = R$, $h_{\mathrm{root}} = 0$, $h_v \le k$ for every vertex $v$, and $d_v + h_v = u_v \le 1$ at every leaf $v$.
+
+Assign each seed position a scalar input at its leaf. At each vertex $v$, place a matrix (whose entries are distinct independent indeterminates over $\F_2$) mapping the inputs arriving at $v$ to $d_v$ final output coordinates allocated to $v$ and $h_v$ coordinates transmitted to the parent of $v$; at internal vertices, the arriving inputs are the coordinates transmitted from its two children. The composite linear map from all $L$ position inputs to the $R$ final output coordinates defines the direction columns $v_1, \dots, v_L$.
+
+To verify that the determinant on a given successful support is a nonzero polynomial, set all inputs outside the support to $0$ and let $m_v$ be the number of support positions below $v$. By bottom-up induction, we specialize the local matrices to send $d_v$ distinct arriving support inputs to the final coordinates at $v$ and pass $m_v - l_v$ others to the parent, setting all unused outputs to $0$. At each leaf there are $m_v = d_v + (m_v - l_v)$ inputs, and at each internal vertex $v$ the number of arriving support inputs is
+\[
+\sum_{c \text{ child of } v} (m_c - l_c) = m_v - \sum_{c \text{ child of } v} l_c = d_v + (m_v - l_v).
+\]
+Since $0 \le m_v - l_v \le h_v$ for all $v$, the transmission always fits, and this specialization maps the $R$ support inputs to a permutation of the $R$ final coordinates. Thus every required determinant is a nonzero polynomial, so a simultaneous evaluation over $F$ exists.
+
+For the cut below any vertex $v$, inputs outside the subtree of $v$ contribute nothing to the final coordinates allocated inside the subtree, while the contribution of inputs inside the subtree to final coordinates outside it factors through the $h_v$ transmitted coordinates. Hence the two suffix spans intersect in $F$-dimension at most $h_v \le k$. Expand each leaf into an arbitrary binary tree over its seed positions and their $2^e$ scalar copies, pruning empty groups and suppressing degree-$2$ vertices in the unrooted tree. Any cut within a leaf group has one side of suffix rank at most $1$ over $F$, because a leaf transmits/outputs at most $d_v + h_v \le 1$ coordinate. Projecting the intersection of the binary column spans onto the suffix coordinates lies inside the suffix intersection just bounded and has kernel of $\F_2$-dimension at most $d$, giving $\bw \le d + ke$.
+
+\medskip
+\noindent\emph{Taking limits.}
+Each extended list has length $L 2^e$, rank $d + Re$ (preserving the residue class modulo $R$), unchanged $A_R$, and normalized width $(d + ke)/\log_2(L 2^e) \to k \le w$ as $e \to \infty$. Choosing distributions (and, for trees, finite trees) with success probabilities approaching the optimum, taking for the $j$-th choice a seed with $A_R$ within $1/j$ of the reciprocal success probability, and then choosing $e$ large enough for simultaneous specialization, length at least $j$, normalized width at most $k + 1/j$, and covering density within $1/j$ of the seed's $A_R$, yields the claimed upper bounds for the full list in every redundancy residue.
+\end{proof}
+
+\begin{corollary}\label{cor:width-special}
+For $1 \le w < 2$, we have $\Dpath(R,w) = R^R/R!$. For $R \ge 2$ and $R - 1 \le w < R$, we have
+\[
+\Dpath(R,w) = (1 - 2^{1-R})^{-1}, \qquad \Dtree(R,w) = (1 - 3^{1-R})^{-1}.
+\]
+\end{corollary}
+
+\begin{proof}
+When $k = 1$, condition~\eqref{eq:path-cond} requires $b_i = i$ for all $1 \le i \le R$, i.e., a permutation of the $R$ bins; its probability is $R!$ times the product of the bin masses, maximized at uniform masses with value $R!/R^R$.
+
+When $k = R - 1$, condition~\eqref{eq:path-cond} requires $b_1 \le R - 1$ and $b_R = R$, meaning that both bin $R$ and its complement must be hit. For a total mass $p$ on bin $R$, this probability is $1 - p^R - (1-p)^R \le 1 - 2^{1-R}$, attained by placing mass $1/2$ on bin $R-1$ and $1/2$ on bin $R$.
+
+For the tree bound at $k = R - 1$, consider any binary tree and intervals of length at most $R - 1$ admitting a successful set. At every edge, the interval on the descendant side cannot contain both $0$ and $R$: if it excludes $R$, orient the edge away from the descendant side; otherwise it excludes $0$, and we orient the edge toward the descendant side. At leaf edges, distinctness forces the count to be at most $1 < R$, so every leaf edge is oriented away from the leaf. Following directed edges in this finite tree must terminate at an internal sink vertex. Removing this sink partitions the leaves into at most $3$ components, and no component can contain all $R$ drawn leaves (each incident edge is oriented into the sink, forbidding count $R$ on its component). Thus success requires meeting at least two of the three components, which has probability at most $1 - 3^{1-R}$ by the convexity argument of Corollary~\ref{cor:classes}. Conversely, partition the leaves into three groups of equal total mass $1/3$, separating group $1$ from groups $2 \cup 3$ at the root and then separating group $2$ from group $3$; assign $[0, R-1]$ to each group and its descendants, and $[1,R]$ to the union of groups $2$ and $3$. Every mixed draw of distinct leaves succeeds, and distributing each group's mass uniformly over increasingly many leaves makes repetitions negligible, attaining $\beta_{R,R-1} = 1 - 3^{1-R}$.
+\end{proof}
+
+\section{Concluding remarks}\label{sec:conclusion}
+
+We have shown that at every fixed positive radius $R$, the volume bound for covering codes is asymptotically attainable by binary linear codes in every redundancy class, while at prescribed lengths the optimal linear covering density oscillates asymptotically across $[1,2]$.
+
+Several quantitative and structural questions remain open. First, how rapidly can the excess density $2^{-r} B_R(\ell_2(r,R)) - 1$ decay as $r \to \infty$? Second, can one achieve comparable bounds with a smaller starting redundancy in the hyperplane lift, for instance by using fewer than one coordinate pair per prefix? Third, for arbitrary (nonlinear) sets of centers at fixed $R \ge 2$, it remains open whether the minimum covering density tends to $1$ along all lengths $n \to \infty$ (rather than only along subsequences). Finally, in the branchwidth setting of Theorem~\ref{thm:width-log}, it would be interesting to evaluate $\beta_{R,2}$ explicitly for general $R$ without optimizing over trees.
+
+\begin{thebibliography}{11}
+
+\bibitem{Dav90}
+A.~A. Davydov.
+\newblock Construction of linear covering codes.
+\newblock {\em Problems of Information Transmission}, 26(4):317--331, 1990.
+
+\bibitem{DMP25}
+Alexander~A. Davydov, Stefano Marcugini, and Fernanda Pambianco.
+\newblock New upper bounds for binary linear covering codes.
+\newblock arXiv:2511.02542v1, 2025.
+
+\bibitem{DMPW26a}
+Alexander~A. Davydov, Stefano Marcugini, Fernanda Pambianco, and Stephen Wu.
+\newblock Further results on binary codes of covering radius 2 and saturating sets in projective spaces.
+\newblock arXiv:2609.16078v1, 2026.
+
+\bibitem{DMPW26b}
+Alexander~A. Davydov, Stefano Marcugini, Fernanda Pambianco, and Stephen Wu.
+\newblock Further results on binary linear covering codes and saturating sets in projective spaces.
+\newblock arXiv:2609.16078v2, 2026.
+
+\bibitem{Gre}
+Ben Green.
+\newblock {\em 100 Open Problems}, Problem~40, pages 20--21.
+\newblock \url{https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf}.
+
+\bibitem{Ham50}
+R.~W. Hamming.
+\newblock Error detecting and error correcting codes.
+\newblock {\em Bell System Technical Journal}, 29(2):147--160, 1950.
+
+\bibitem{Jen26}
+JenW1N.
+\newblock Green 40: Binary linear covering density at radius two.
+\newblock Lean proof, Conjectures.io, September 2026.
+
+\bibitem{Kas08}
+Navin Kashyap.
+\newblock Matroid pathwidth and code trellis complexity.
+\newblock {\em SIAM Journal on Discrete Mathematics}, 22(1):256--272, 2008.
+
+\bibitem{KK26}
+Jensen Kohlmeyer and Liam Kruer.
+\newblock Asymptotically optimal binary linear covering codes of radius two.
+\newblock Preprint, September 15, 2026.
+
+\bibitem{McD89}
+Colin McDiarmid.
+\newblock On the method of bounded differences.
+\newblock In J.~Siemons, editor, {\em Surveys in Combinatorics, 1989}, pages 148--188. Cambridge University Press, 1989.
+
+\bibitem{Sha26}
+Andrey Shapiro.
+\newblock A note on the asymptotic least density of covering codes in $[q]^n$.
+\newblock arXiv:2605.19094v1, 2026.
+
+\end{thebibliography}
+
+\end{document}
